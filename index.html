@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MSPVL Rover Challenge 2026</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Mars at dusk. Fixed animated surface behind; countdown first, scoreboard panels below. */
+:root{--sky:#170b14;--panel:rgba(24,12,18,.88);--line:#5a2e2a;--text:#fbeee6;--dim:#c9a79c;--dust:#ff8a4c;--signal:#6fe3e1;
+--disp:'Chakra Petch',system-ui,sans-serif;--body:'IBM Plex Sans',system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--sky);color:var(--text);font:15px/1.5 var(--body)}
+h1,h2,h3{font-family:var(--disp);margin:0;text-wrap:balance}.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="mars" aria-hidden="true"></canvas>
+
+<style>
+#mars{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+main{position:relative;z-index:1}
+.hero{height:100vh;min-height:560px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:4vh 16px 14px}
+.hero h1{font-size:clamp(28px,5.5vw,62px);line-height:1.05;letter-spacing:.01em}
+.hero p{margin:8px 0 0;color:var(--dim)}
+#clock{display:flex;gap:clamp(6px,1.6vw,18px);margin-top:3vh}
+#clock div{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--dust);border-radius:6px;min-width:clamp(70px,13vw,150px);padding:10px 6px}
+#clock b{display:block;font:700 clamp(32px,7vw,80px)/1 var(--disp)}
+#clock span{color:var(--dim);font-size:13px}
+.max{margin-top:2.5vh;font:500 clamp(16px,2.2vw,24px) var(--disp)}.max b{color:var(--dust);font-size:1.4em}
+#hud{margin-top:auto;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+#phase{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:5px 14px;color:var(--signal);font:500 14px var(--disp)}
+#hud a,#hud button{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:5px 14px;color:var(--text);font:500 14px var(--disp);text-decoration:none;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+</style>
+<main>
+<section class="hero">
+  <h1>MSPVL Rover Challenge 2026</h1>
+  <p>Final event · Thursday, 31 December 2026</p>
+  <div id="clock" class="num" role="timer" aria-label="Time left until the final event">
+    <div><b id="d">--</b><span>days</span></div><div><b id="h">--</b><span>hours</span></div>
+    <div><b id="m">--</b><span>minutes</span></div><div><b id="s">--</b><span>seconds</span></div>
+  </div>
+  <div class="max">Up for grabs on event day: <b>70</b> of 100 points</div>
+  <div id="hud"><span id="phase">Rover driving</span><a href="#standings">Standings and points</a><button id="fs" type="button">Full screen</button></div>
+</section>
+
+<style>
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px 48px;display:flex;flex-direction:column;gap:22px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}
+h2{font-size:26px;margin-bottom:4px}.sub{color:var(--dim);margin:0 0 14px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:620px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right}th{color:var(--dim);font-weight:500;font-size:13px}
+th:nth-child(2),td:nth-child(2){text-align:left}td:nth-child(1){font:700 20px var(--disp);color:var(--dust)}
+td .t{font-weight:600}.bar{height:8px;margin-top:6px;border-radius:4px;background:repeating-linear-gradient(135deg,#4a2a2c 0 4px,#33191f 4px 8px);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--dust)}.big{font:700 18px var(--disp)}
+</style>
+<div class="wrap" id="standings">
+<section class="panel">
+  <h2>Standings so far</h2>
+  <p class="sub">Provisional. Design Review (15) and Operational Readiness Review (15), pending panel review. In the bar, solid is earned out of 100.</p>
+  <div class="scroll"><table class="num"><thead><tr><th>Rank</th><th>Team</th><th>DR /15</th><th>ORR /15</th><th>Now /30</th><th>Can reach /100</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:14px}
+.card{border:1px solid var(--line);border-radius:8px;padding:12px}.card b{display:block;font:700 40px/1.1 var(--disp);color:var(--dust)}
+.card h3{font-size:17px}.card small{color:var(--dim)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:22px}
+ul.pts{list-style:none;margin:10px 0 0;padding:0}ul.pts li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+ul.pts li b{font-family:var(--disp);color:var(--signal);white-space:nowrap}
+</style>
+<section class="panel">
+  <h2>Maximum points on event day: 70</h2>
+  <p class="sub">The other 30 come from the DR and ORR already submitted.</p>
+  <div class="cards">
+    <div class="card"><b>10</b><h3>Mission readiness</h3><small>Rule compliance check, including 5 for rover weight</small></div>
+    <div class="card"><b>20</b><h3>Obstacles</h3><small>10 obstacles. A bypass scores 0</small></div>
+    <div class="card"><b>30</b><h3>Tasks</h3><small>Soil, water and air sampling</small></div>
+    <div class="card"><b>10</b><h3>Surprise</h3><small>Announced on the day. Tests organisation and teamwork</small></div>
+  </div>
+</section>
+<div class="cols">
+<section class="panel"><h2>Obstacles · 20</h2><ul class="pts" id="obs"></ul></section>
+<section class="panel"><h2>Tasks · 30</h2>
+  <ul class="pts">
+    <li><span>Soil: collect and keep the sample (at least 15 mL)</span><b>8</b></li>
+    <li><span>Soil: sample data</span><b>4</b></li>
+    <li><span>Water: collect and keep the sample (at least 15 mL)</span><b>7</b></li>
+    <li><span>Water: sample data</span><b>5</b></li>
+    <li><span>Air: temperature and humidity data</span><b>3</b></li>
+  </ul>
+  <p class="sub" style="margin-top:12px">The items listed in the handbook add to 27 of the 30. Organisers to confirm the remaining 3.</p>
+</section>
+</div>
+<section class="panel"><h2>Excursion rules</h2>
+  <ul class="pts">
+    <li><span>Time limit for each excursion</span><b>12 min</b></li>
+    <li><span>Excursion attempts (weather permitting); the better one counts</span><b>2</b></li>
+    <li><span>At least one attempt must finish within the time limit to be ranked</span><b>12 min</b></li>
+    <li><span>Maximum rover weight</span><b>30 kg</b></li>
+    <li><span>Maximum top speed</span><b>8 km/h</b></li>
+  </ul>
+</section>
+</div>
+</main>
+
+<script>
+// Edit these two if the start time or marks change.
+const EVENT = new Date('2026-12-31T09:00:00+05:30');
+const TEAMS = [ // name, DR/15, ORR/15
+ ['Octopus Prime',13,5.33],['W2sky First Lander',11,7.33],['NEXUS 367',8,7.17],['MSPVL SUPERCAM ROVER',11.33,1.83],
+ ['Grow',6.67,5.5],['SPACE CRACKER ROVER',7.5,2.83],['Grand Rover',5.83,2.83]];
+
+const T = TEAMS.map(([n,d,o])=>({n,d,o,t:Math.round((d+o)*100)/100})).sort((a,b)=>b.t-a.t);
+document.getElementById('rows').innerHTML = T.map(x=>{
+  const r = 1+T.filter(y=>y.t>x.t).length, tie = T.filter(y=>y.t===x.t).length>1 ? '=' : '';
+  return `<tr><td>${r}${tie}</td><td><span class="t">${x.n}</span><div class="bar"><i style="width:${x.t}%"></i></div></td><td>${x.d.toFixed(2)}</td><td>${x.o.toFixed(2)}</td><td class="big">${x.t.toFixed(2)}</td><td>${(x.t+70).toFixed(2)}</td></tr>`}).join('');
+document.getElementById('obs').innerHTML = [['Ice Geyser Station',2],['Undulating Terrain',2],['High Butte',3],['Crevasses',2],['Lunar Ravine',2],['Loose Regolith',1],['Bouldering Rocks',3],['Transverse Incline',2],['Pea Gravel',1],['Crater with Ejecta',2]]
+  .map(([n,p],i)=>`<li><span>${i+1}. ${n}</span><b>${p}</b></li>`).join('');
+
+function tick(){
+  let s = Math.max(0,Math.floor((EVENT-Date.now())/1000));
+  const v = {d:Math.floor(s/86400),h:Math.floor(s/3600)%24,m:Math.floor(s/60)%60,s:s%60};
+  for(const k in v) document.getElementById(k).textContent = String(v[k]).padStart(2,'0');
+  if(!s) document.querySelector('.hero p').textContent = 'The final event is on. Good luck, rovers!';
+}
+tick(); setInterval(tick,1000);
+document.getElementById('fs').onclick = ()=>{ try{ (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{}) }catch(e){} };
+
+// ---- Mars scene ----
+const cv = document.getElementById('mars'), g = cv.getContext('2d');
+let W,H,k,GY,stars,rocks;
+function size(){
+  const dpr = Math.min(devicePixelRatio||1,2); W = innerWidth; H = innerHeight;
+  cv.width = W*dpr; cv.height = H*dpr; g.setTransform(dpr,0,0,dpr,0,0);
+  k = Math.max(.5,Math.min(1.25,Math.min(W/1100,H/760))); GY = H-Math.max(78,H*.11);
+  let r = 7; const rnd = ()=>(r = (r*16807)%2147483647)/2147483647;
+  stars = Array.from({length:150},()=>[rnd()*W,rnd()*H*.65,rnd()*1.3+.3,rnd()*6]);
+  rocks = Array.from({length:40},()=>[rnd()*W,GY+14+rnd()*(H-GY),rnd()*9+2]);
+}
+addEventListener('resize',()=>{size(); if(still) draw(14)}); size();
+const poly = (pts,c)=>{g.fillStyle=c;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.fill()};
+const dot = (x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+const line = (pts,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke()};
+const clamp = v=>Math.max(0,Math.min(1,v)), ease = v=>{v=clamp(v);return v*v*(3-2*v)};
+const ridge = (base,amp,f,c)=>{const p=[[0,H]];for(let x=0;x<=W+20;x+=20)p.push([x,base-amp*(Math.sin(x*f)*.6+Math.sin(x*f*2.7+2)*.4)]);p.push([W+20,H]);poly(p,c)};
+
+function draw(time){
+  const sky = g.createLinearGradient(0,0,0,GY);
+  sky.addColorStop(0,'#0d0710');sky.addColorStop(.6,'#3a1520');sky.addColorStop(1,'#a8472a');
+  g.fillStyle=sky;g.fillRect(0,0,W,H);
+  stars.forEach(([x,y,r,p])=>dot(x,y,r,`rgba(255,240,225,${.35+.35*Math.sin(time*1.5+p)})`));
+  dot(W*.12,H*.17,17*k,'#caa38f');dot(W*.12+6*k,H*.17-4*k,14*k,'#2a111b');
+  // relay satellite
+  const sx=W*.935+Math.sin(time*.2)*10, sy=H*.13;
+  g.fillStyle='#6fa8d8';g.fillRect(sx-26*k,sy-5*k,18*k,10*k);g.fillRect(sx+8*k,sy-5*k,18*k,10*k);
+  line([[sx-10*k,sy],[sx+10*k,sy]],2,'#ddd');dot(sx,sy,7*k,'#e8ded8');
+  ridge(GY-55*k,45*k,.006,'#6d2a24');ridge(GY-18*k,22*k,.011,'#8c3822');
+  g.fillStyle='#a8481f';g.fillRect(0,GY,W,H-GY);
+  rocks.forEach(([x,y,r])=>poly([[x-r,y],[x-r*.4,y-r*.8],[x+r*.7,y-r*.5],[x+r,y]],'#6e2b19'));
+
+  // 28 s mission loop
+  const t = time%28, soilX=W*.24, waterX=W*.56, endX=W*.76, off=-220*k;
+  const reach=150*k; // arm tip distance ahead of rover centre
+  // soil patch and water pool
+  poly([[soilX-38*k,GY+3],[soilX-14*k,GY-9*k],[soilX+16*k,GY-7*k],[soilX+40*k,GY+3]],'#d27a3c');
+  g.fillStyle='#4fb6d6';g.beginPath();g.ellipse(waterX,GY+7*k,52*k,10*k,0,0,7);g.fill();
+  line([[waterX-30*k,GY+5*k],[waterX-6*k,GY+5*k]],2,'#d6f6ff');
+
+  let x, dep=0, ant=0, label='Rover driving to the soil site', load=null, moving=false;
+  const go=(a,b,s,e)=>{moving=true;return a+(b-a)*ease((t-s)/(e-s))};
+  const armAt=(s)=>Math.min(ease((t-s)/1.6),1-ease((t-s-3.4)/1.6));
+  if(t<5) x=go(off,soilX-reach,0,5);
+  else if(t<10){x=soilX-reach;dep=armAt(5);label='Collecting soil sample';if(t>7)load='#d27a3c'}
+  else if(t<14){x=go(soilX-reach,waterX-reach,10,14);label='Driving to the water site'}
+  else if(t<19){x=waterX-reach;dep=armAt(14);label='Collecting water sample';if(t>16)load='#4fb6d6'}
+  else if(t<22){x=go(waterX-reach,endX-60*k,19,22);label='Moving to transmit point'}
+  else if(t<26.5){x=endX-60*k;ant=Math.min(ease((t-22)/1.2),1-ease((t-25.8)/.7));label=t<23.2?'Raising antenna':'Sending data to orbiter'}
+  else {x=go(endX-60*k,W+220*k,26.5,28);label='On to the next site'}
+
+  const bob = moving?Math.sin(time*14)*1.2*k:0, P=(dx,dy)=>[x+dx*k,GY+dy*k+bob];
+  if(moving) for(let i=0;i<7;i++){const a=(time*1.6+i/7)%1;dot(x-(70+a*70)*k,GY-(a*18)*k,(3+a*8)*k,`rgba(235,150,100,${.4*(1-a)})`)}
+  // rocker-bogie and six wheels (near side shown)
+  line([P(-62,-20),P(-30,-48),P(16,-34),P(62,-20)],5*k,'#b9aca6');
+  line([P(16,-34),P(0,-20)],5*k,'#b9aca6');
+  [-62,0,62].forEach(dx=>{const [cx]=P(dx,0), cy=GY-18*k;dot(cx,cy,19*k,'#1d1517');dot(cx,cy,11*k,'#8d827e');
+    const a=x/(19*k);for(let i=0;i<3;i++){const q=a+i*Math.PI/3;line([[cx-Math.cos(q)*10*k,cy-Math.sin(q)*10*k],[cx+Math.cos(q)*10*k,cy+Math.sin(q)*10*k]],2*k,'#3b3033')}});
+  // body, solar deck, mast camera
+  poly([P(-66,-52),P(58,-52),P(70,-70),P(58,-86),P(-66,-86)],'#eee3dc');
+  poly([P(-78,-88),P(34,-88),P(26,-95),P(-70,-95)],'#31557c');
+  for(let i=-60;i<30;i+=18) line([P(i,-89),P(i+3,-94)],1,'#9cc4ea');
+  line([P(40,-86),P(40,-134)],6*k,'#cfc3bd');
+  poly([P(28,-148),P(60,-148),P(60,-132),P(28,-132)],'#eee3dc');dot(...P(52,-140),4.5*k,'#1b2a38');dot(...P(52,-140),1.8*k,'#6fe3e1');
+  // sample tubes
+  g.fillStyle=(t>7&&t<27.9)?'#d27a3c':'#5b4a4a';g.fillRect(...P(-52,-76),9*k,18*k);
+  g.fillStyle=(t>16&&t<27.9)?'#4fb6d6':'#5b4a4a';g.fillRect(...P(-38,-76),9*k,18*k);
+  // arm: stowed -> down to the ground
+  const mix=(a,b)=>a+(b-a)*dep, elbow=P(mix(84,118),mix(-96,-76)), tip=P(mix(70,150),mix(-62,-3));
+  line([P(62,-62),elbow,tip],6*k,'#ffb27d');dot(...elbow,5*k,'#3b3033');
+  poly([[tip[0]-10*k,tip[1]-4*k],[tip[0]+10*k,tip[1]-4*k],[tip[0]+5*k,tip[1]+8*k],[tip[0]-5*k,tip[1]+8*k]],'#d9ccc5');
+  if(load&&dep>.05) dot(tip[0],tip[1]-4*k,5*k,load);
+  // antenna and signal
+  if(ant>.01){
+    const top=P(-30,-95-ant*62);line([P(-30,-95),top],4*k,'#cfc3bd');
+    const dir=Math.atan2(sy-top[1],sx-top[0]);
+    g.save();g.translate(...top);g.rotate(dir);g.strokeStyle='#f3ebe6';g.lineWidth=5*k;g.beginPath();g.arc(8*k,0,22*k*ant,Math.PI*.62,Math.PI*1.38);g.stroke();g.restore();
+    line([top,[top[0]+Math.cos(dir)*14*k,top[1]+Math.sin(dir)*14*k]],2*k,'#6fe3e1');
+    if(t>23.2&&t<25.8){
+      const dist=Math.hypot(sx-top[0],sy-top[1]);
+      for(let i=0;i<5;i++){const a=(time*.7+i/5)%1;g.strokeStyle=`rgba(111,227,225,${1-a*.7})`;g.lineWidth=3*k;g.beginPath();g.arc(top[0],top[1],24*k+a*(dist-40*k),dir-.1,dir+.1);g.stroke()}
+      for(let i=0;i<9;i++){const a=(time*.5+i/9)%1;dot(top[0]+(sx-top[0])*a,top[1]+(sy-top[1])*a,2.5*k,'#bdfffd')}
+      dot(sx,sy,(10+6*Math.sin(time*9))*k,'rgba(111,227,225,.35)');
+    }
+  }
+  const ph=document.getElementById('phase'); if(ph.textContent!==label) ph.textContent=label;
+}
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(still) draw(8); else { const t0=performance.now(); (function loop(n){draw(Math.max(0,(n-t0)/1000)+3);requestAnimationFrame(loop)})(t0); }
+</script>
+</body>
+</html>
