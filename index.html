@@ -42,7 +42,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal);outline-off
     <div><b id="m">--</b><span>minutes</span></div><div><b id="s">--</b><span>seconds</span></div>
   </div>
   <div class="max">Up for grabs on event day: <b>70</b> of 100 points</div>
-  <div id="hud"><span id="phase">Rover driving</span><a href="#standings">Standings and points</a><button id="fs" type="button">Full screen</button></div>
+  <div id="hud"><span id="phase">Rover driving</span><a href="#standings">Points</a><button id="fs" type="button">Full screen</button></div>
 </section>
 
 <style>
@@ -56,12 +56,6 @@ td .t{font-weight:600}.bar{height:8px;margin-top:6px;border-radius:4px;backgroun
 .bar i{display:block;height:100%;background:var(--dust)}.big{font:700 18px var(--disp)}
 </style>
 <div class="wrap" id="standings">
-<section class="panel">
-  <h2>Standings so far</h2>
-  <p class="sub">Provisional. Design Review (15) and Operational Readiness Review (15), pending panel review. In the bar, solid is earned out of 100.</p>
-  <div class="scroll"><table class="num"><thead><tr><th>Rank</th><th>Team</th><th>DR /15</th><th>ORR /15</th><th>Now /30</th><th>Can reach /100</th></tr></thead><tbody id="rows"></tbody></table></div>
-</section>
-
 <style>
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:14px}
 .card{border:1px solid var(--line);border-radius:8px;padding:12px}.card b{display:block;font:700 40px/1.1 var(--disp);color:var(--dust)}
@@ -108,14 +102,6 @@ ul.pts li b{font-family:var(--disp);color:var(--signal);white-space:nowrap}
 <script>
 // Edit these two if the start time or marks change.
 const EVENT = new Date('2026-12-31T09:00:00+05:30');
-const TEAMS = [ // name, DR/15, ORR/15
- ['Octopus Prime',13,5.33],['W2sky First Lander',11,7.33],['NEXUS 367',8,7.17],['MSPVL SUPERCAM ROVER',11.33,1.83],
- ['Grow',6.67,5.5],['SPACE CRACKER ROVER',7.5,2.83],['Grand Rover',5.83,2.83]];
-
-const T = TEAMS.map(([n,d,o])=>({n,d,o,t:Math.round((d+o)*100)/100})).sort((a,b)=>b.t-a.t);
-document.getElementById('rows').innerHTML = T.map(x=>{
-  const r = 1+T.filter(y=>y.t>x.t).length, tie = T.filter(y=>y.t===x.t).length>1 ? '=' : '';
-  return `<tr><td>${r}${tie}</td><td><span class="t">${x.n}</span><div class="bar"><i style="width:${x.t}%"></i></div></td><td>${x.d.toFixed(2)}</td><td>${x.o.toFixed(2)}</td><td class="big">${x.t.toFixed(2)}</td><td>${(x.t+70).toFixed(2)}</td></tr>`}).join('');
 document.getElementById('obs').innerHTML = [['Ice Geyser Station',2],['Undulating Terrain',2],['High Butte',3],['Crevasses',2],['Lunar Ravine',2],['Loose Regolith',1],['Bouldering Rocks',3],['Transverse Incline',2],['Pea Gravel',1],['Crater with Ejecta',2]]
   .map(([n,p],i)=>`<li><span>${i+1}. ${n}</span><b>${p}</b></li>`).join('');
 
