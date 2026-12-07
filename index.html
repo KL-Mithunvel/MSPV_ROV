@@ -20,7 +20,7 @@ h1,h2,h3{font-family:var(--disp);margin:0;text-wrap:balance}.num{font-variant-nu
 <style>
 #mars{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
 main{position:relative;z-index:1}
-.hero{height:100vh;min-height:560px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:4vh 16px 14px}
+.hero{position:relative;height:100vh;min-height:560px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(4vh + 40px) 16px 14px}
 .hero h1{font-size:clamp(28px,5.5vw,62px);line-height:1.05;letter-spacing:.01em}
 .hero p{margin:8px 0 0;color:var(--dim)}
 #clock{display:flex;gap:clamp(6px,1.6vw,18px);margin-top:3vh}
@@ -28,6 +28,11 @@ main{position:relative;z-index:1}
 #clock b{display:block;font:700 clamp(32px,7vw,80px)/1 var(--disp)}
 #clock span{color:var(--dim);font-size:13px}
 .max{margin-top:2.5vh;font:500 clamp(16px,2.2vw,24px) var(--disp)}.max b{color:var(--dust);font-size:1.4em}
+#ticker{position:absolute;top:0;left:0;width:100%;overflow:hidden;background:var(--panel);border-block:1px solid var(--line);padding:8px 0;white-space:nowrap}
+#ticker div{display:inline-block;padding-left:100%;animation:scroll 40s linear infinite;font:500 16px var(--disp);color:var(--dim)}
+#ticker b{color:var(--dust);font-weight:700;margin:0 .6em}
+@keyframes scroll{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){#ticker{white-space:normal;text-align:center}#ticker div{padding:0}}
 #hud{margin-top:auto;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
 #phase{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:5px 14px;color:var(--signal);font:500 14px var(--disp)}
 #hud a,#hud button{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:5px 14px;color:var(--text);font:500 14px var(--disp);text-decoration:none;cursor:pointer}
@@ -42,6 +47,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal);outline-off
     <div><b id="m">--</b><span>minutes</span></div><div><b id="s">--</b><span>seconds</span></div>
   </div>
   <div class="max">Up for grabs on event day: <b>70</b> of 100 points</div>
+  <div id="ticker" aria-label="Competing teams"><div id="teams"></div></div>
   <div id="hud"><span id="phase">Rover driving</span><a href="#standings">Points</a><button id="fs" type="button">Full screen</button></div>
 </section>
 
@@ -102,6 +108,8 @@ ul.pts li b{font-family:var(--disp);color:var(--signal);white-space:nowrap}
 <script>
 // Edit these two if the start time or marks change.
 const EVENT = new Date('2026-12-31T09:00:00+05:30');
+const NAMES=['Octopus Prime','W2sky First Lander','NEXUS 367','MSPVL SUPERCAM ROVER','Grow','SPACE CRACKER ROVER','Grand Rover'];
+document.getElementById('teams').innerHTML=NAMES.map(n=>n+'<b>◆</b>').join('').repeat(2);
 document.getElementById('obs').innerHTML = [['Ice Geyser Station',2],['Undulating Terrain',2],['High Butte',3],['Crevasses',2],['Lunar Ravine',2],['Loose Regolith',1],['Bouldering Rocks',3],['Transverse Incline',2],['Pea Gravel',1],['Crater with Ejecta',2]]
   .map(([n,p],i)=>`<li><span>${i+1}. ${n}</span><b>${p}</b></li>`).join('');
 
