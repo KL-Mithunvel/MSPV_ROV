@@ -61,7 +61,16 @@ th:nth-child(2),td:nth-child(2){text-align:left}td:nth-child(1){font:700 20px va
 td .t{font-weight:600}.bar{height:8px;margin-top:6px;border-radius:4px;background:repeating-linear-gradient(135deg,#4a2a2c 0 4px,#33191f 4px 8px);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--dust)}.big{font:700 18px var(--disp)}
 </style>
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none}
+.chips li{background:rgba(255,138,76,.08);border:1px solid var(--line);border-left:3px solid var(--dust);border-radius:20px;padding:6px 16px;font:500 16px var(--disp)}
+</style>
 <div class="wrap" id="standings">
+<section class="panel">
+  <h2><span id="tc">7</span> teams on the field</h2>
+  <p class="sub">Competing in the final event.</p>
+  <ul class="chips" id="chips"></ul>
+</section>
 <style>
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:14px}
 .card{border:1px solid var(--line);border-radius:8px;padding:12px}.card b{display:block;font:700 40px/1.1 var(--disp);color:var(--dust)}
@@ -109,6 +118,8 @@ ul.pts li b{font-family:var(--disp);color:var(--signal);white-space:nowrap}
 // Edit these two if the start time or marks change.
 const EVENT = new Date('2026-12-31T09:00:00+05:30');
 const NAMES=['Octopus Prime','W2sky First Lander','NEXUS 367','MSPVL SUPERCAM ROVER','Grow','SPACE CRACKER ROVER','Grand Rover'];
+document.getElementById('tc').textContent=NAMES.length;
+document.getElementById('chips').innerHTML=NAMES.map(n=>`<li>${n}</li>`).join('');
 document.getElementById('teams').innerHTML=NAMES.map(n=>n+'<b>◆</b>').join('').repeat(2);
 document.getElementById('obs').innerHTML = [['Ice Geyser Station',2],['Undulating Terrain',2],['High Butte',3],['Crevasses',2],['Lunar Ravine',2],['Loose Regolith',1],['Bouldering Rocks',3],['Transverse Incline',2],['Pea Gravel',1],['Crater with Ejecta',2]]
   .map(([n,p],i)=>`<li><span>${i+1}. ${n}</span><b>${p}</b></li>`).join('');
